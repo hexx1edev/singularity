@@ -4,6 +4,9 @@
 #include <engine/scene.hpp>
 #include <engine/cmdbuffer.hpp>
 #include <event/eventbus.hpp>
+#include <window/window.hpp>
+#include <window/input.hpp>
+#include <window/events.hpp>
 
 namespace singularity {
 
@@ -38,17 +41,22 @@ public:
     Scene& get_scene();
     CommandBuffer& get_command_buffer();
     EventBus& get_event_bus();
-
-private:
-    void exit();
-
-    void do_commands();
+    Window& get_window();
+    Input& get_input();
 
     bool is_running = false;
+    bool exit_on_close = true;
+
+private:
+    void do_commands();
+
+    void on_close(const WindowCloseEvent& e);
 
     Scene scene;
     CommandBuffer commandBuffer;
     EventBus eventBus;
+    Window window;
+    Input input;
 };
 
 }

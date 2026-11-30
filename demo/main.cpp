@@ -51,8 +51,6 @@ public:
 
     void on_event(const MyEvent& event) {
         std::cout << "value: " << event.value << std::endl;
-
-        engine->get_command_buffer().push(std::make_unique<singularity::ExitCommand>());
     }
 }; 
 

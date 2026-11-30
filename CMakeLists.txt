@@ -6,6 +6,8 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+find_package(glfw3 CONFIG REQUIRED)
+
 option(SINGULARITY_BUILD_STATIC "Build singularity as a static library" OFF)
 option(SINGULARITY_BUILD_DEMO "Build the singularity demo" ON)
 
@@ -23,6 +25,8 @@ endif()
 add_library(singularity ${SINGULARITY_LIBRARY_TYPE} ${SINGULARITY_SOURCES})
 target_include_directories(singularity PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_compile_features(singularity PUBLIC cxx_std_20)
+
+target_link_libraries(singularity PUBLIC glfw)
 
 if(SINGULARITY_BUILD_DEMO)
     add_subdirectory(demo)

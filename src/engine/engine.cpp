@@ -1,4 +1,5 @@
 #include "engine.hpp"
+#include "window/input.hpp"
 
 namespace singularity {
 
@@ -6,13 +7,26 @@ Engine::Engine() : scene(), commandBuffer() {}
 Engine::~Engine() {}
 
 bool Engine::init(const WindowOptions& windowOptions, const RendererOptions& rendererOptions) {
+    if (!window.init(windowOptions.title, windowOptions.width, windowOptions.height, windowOptions.fullscreen))
+        return false;
+
+    if (!input.init(window, eventBus))
+        return false;
+
+    eventBus.subscribe(this, &Engine::on_close);
+
     is_running = true;
     return true;
 }
 
 void Engine::update() {
+    input.pre_update();
+
     scene.update(*this);
     do_commands();
+
+    window.swap_buffers();
+    input.update();
 }
 
 void Engine::run() {
@@ -21,12 +35,11 @@ void Engine::run() {
     while (is_running) {
         update();
     }
-
-    scene.destroy(*this);
 }
 
 void Engine::destroy() {
-    // Cleanup resources here
+    scene.destroy(*this);
+    window.destroy();
 }
 
 Scene& Engine::get_scene() {
@@ -41,8 +54,12 @@ EventBus& Engine::get_event_bus() {
     return eventBus;
 }
 
-void Engine::exit() {
-    is_running = false;
+Window& Engine::get_window() {
+    return window;
+}
+
+Input& Engine::get_input() {
+    return input;
 }
 
 void Engine::do_commands() {
@@ -53,7 +70,7 @@ void Engine::do_commands() {
 
         switch (command->type) {
             case CommandType::Exit:
-                exit();
+                is_running = false;
                 break;
             case CommandType::SpawnObject: {
                 auto* spawnCommand = static_cast<SpawnObjectCommand*>(command.get());
@@ -69,6 +86,10 @@ void Engine::do_commands() {
                 break;
         }
     }
+}
+
+void Engine::on_close(const WindowCloseEvent& e) {
+    if (exit_on_close) is_running = false;
 }
 
 }
