@@ -1,0 +1,90 @@
+#include "vkrenderer.hpp"
+#include <util/logger.hpp>
+#include <vulkan/vulkan.h>
+#include <util/info.hpp>
+#include <render/vulkan/util.hpp>
+#include <vulkan/vulkan_core.h>
+
+namespace singularity {
+
+VkRenderer::VkRenderer() {}
+VkRenderer::~VkRenderer() {}
+
+bool VkRenderer::init(Window* window) {
+    if (!create_instance(window)) {
+        Log::error() << "Vulkan: instance creation failed";
+        return false;
+    }
+
+    if (!create_surface(window)) {
+        Log::error() << "Vulkan: surface creation failed";
+        return false;
+    }
+    
+    return true;
+}
+
+void VkRenderer::destroy() {
+    if (surface != VK_NULL_HANDLE) {
+        vkDestroySurfaceKHR(instance, surface, nullptr);
+        surface = VK_NULL_HANDLE;
+    } else {
+        Log::error() << "Vulkan: surface is null";
+    }
+
+    if (instance != VK_NULL_HANDLE) {
+        vkDestroyInstance(instance, nullptr);
+        instance = VK_NULL_HANDLE;
+    } else {
+        Log::error() << "Vulkan: instance is null";
+    }
+}
+
+bool VkRenderer::create_instance(Window* window) {
+    VkApplicationInfo info {
+        .sType = VK_STRUCTURE_TYPE_APPLICATION_INFO,
+        .pApplicationName = APP_NAME,
+        .applicationVersion = VK_MAKE_VERSION(APP_VERSION_MAJOR, APP_VERSION_MINOR, APP_VERSION_PATCH),
+        .pEngineName = APP_NAME,
+        .engineVersion = VK_MAKE_VERSION(APP_VERSION_MAJOR, APP_VERSION_MINOR, APP_VERSION_PATCH),
+        .apiVersion = VK_API_VERSION_1_4
+    };
+
+    uint32_t extensionCount = 0;
+    const char** extensions = Window::get_vk_extensions(&extensionCount);
+
+    if (extensionCount == 0 || !extensions) {
+        Log::error() << "Vulkan: failed to get platform-specific extensions";
+        return false;
+    }
+
+    VkInstanceCreateInfo createInfo {
+        .sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO,
+        .pApplicationInfo = &info,
+        .enabledLayerCount = 0,
+        .enabledExtensionCount = extensionCount,
+        .ppEnabledExtensionNames = extensions
+    };
+
+    VkResult result = vkCreateInstance(&createInfo, nullptr, &instance);
+
+    if (result != VK_SUCCESS) {
+        Log::error() << "Vulkan: vkCreateInstance returned " << vk_result_to_string(result);
+        return false;
+    }
+
+    return true;
+}
+
+bool VkRenderer::create_surface(Window* window) {
+    VkResult result = window->create_vk_surface(instance, &surface);
+    
+    if (result != VK_SUCCESS) {
+        Log::error() << "Vulkan: create surface returned " << vk_result_to_string(result);
+        return false;
+    }
+
+    return true;
+}
+
+}

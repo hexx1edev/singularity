@@ -1,18 +1,22 @@
 #include "window.hpp"
-#include <GLFW/glfw3.h>
+#include <util/logger.hpp>
 
 namespace singularity {
 
 Window::Window() : window(nullptr) {}
 Window::~Window() {}
 
-bool Window::init(const std::string& title, int width, int height, bool fullscreen) {
+bool Window::init(const std::string& title, int width, int height, bool fullscreen, bool isOpenGL) {
     glfwInit();
 
-    // We'll create an OpenGL context even if Vulkan is used, it costs us nothing
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
-    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+    if (isOpenGL) {
+        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
+        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
+        glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+    } else {
+        glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
+    }
+
     glfwWindowHint(GLFW_RESIZABLE, false);
 
     GLFWmonitor* mon = fullscreen ? glfwGetPrimaryMonitor() : nullptr;
@@ -22,7 +26,9 @@ bool Window::init(const std::string& title, int width, int height, bool fullscre
         return false;
     }
 
-    glfwMakeContextCurrent(win);
+    if (isOpenGL) {
+        glfwMakeContextCurrent(win);
+    }
 
     window = win;
 
@@ -52,6 +58,18 @@ bool Window::should_close() {
 
 GLFWwindow* Window::get_window() {
     return window;
+}
+
+bool Window::is_vk_supported() {
+    return glfwVulkanSupported();
+}
+
+const char** Window::get_vk_extensions(uint32_t* extensionCount) {
+    return glfwGetRequiredInstanceExtensions(extensionCount);
+}
+
+VkResult Window::create_vk_surface(VkInstance instance, VkSurfaceKHR* surface) {
+    return glfwCreateWindowSurface(instance, window, nullptr, surface);
 }
 
 }

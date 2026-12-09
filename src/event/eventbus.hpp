@@ -5,7 +5,7 @@
 #include <unordered_map>
 #include <memory>
 #include <algorithm>
-#include <rtti/typeid.hpp>
+#include <util/typeid.hpp>
 
 namespace singularity {
 
