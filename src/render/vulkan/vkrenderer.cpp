@@ -3,7 +3,6 @@
 #include <vulkan/vulkan.h>
 #include <util/info.hpp>
 #include <render/vulkan/util.hpp>
-#include <vulkan/vulkan_core.h>
 
 namespace singularity {
 
@@ -12,12 +11,17 @@ VkRenderer::~VkRenderer() {}
 
 bool VkRenderer::init(Window* window) {
     if (!create_instance(window)) {
-        Log::error() << "Vulkan: instance creation failed";
+        Log::error() << "Vulkan instance creation failed";
         return false;
     }
 
     if (!create_surface(window)) {
-        Log::error() << "Vulkan: surface creation failed";
+        Log::error() << "Surface creation failed";
+        return false;
+    }
+
+    if (!device.init(instance, surface, {"VK_KHR_swapchain"})) {
+        Log::error() << "Failed to init Vulkan device";
         return false;
     }
     
@@ -29,14 +33,14 @@ void VkRenderer::destroy() {
         vkDestroySurfaceKHR(instance, surface, nullptr);
         surface = VK_NULL_HANDLE;
     } else {
-        Log::error() << "Vulkan: surface is null";
+        Log::error() << "Surface is null";
     }
 
     if (instance != VK_NULL_HANDLE) {
         vkDestroyInstance(instance, nullptr);
         instance = VK_NULL_HANDLE;
     } else {
-        Log::error() << "Vulkan: instance is null";
+        Log::error() << "Vulkan instance is null";
     }
 }
 
@@ -54,7 +58,7 @@ bool VkRenderer::create_instance(Window* window) {
     const char** extensions = Window::get_vk_extensions(&extensionCount);
 
     if (extensionCount == 0 || !extensions) {
-        Log::error() << "Vulkan: failed to get platform-specific extensions";
+        Log::error() << "Failed to get platform-specific Vulkan extensions";
         return false;
     }
 
@@ -69,9 +73,11 @@ bool VkRenderer::create_instance(Window* window) {
     VkResult result = vkCreateInstance(&createInfo, nullptr, &instance);
 
     if (result != VK_SUCCESS) {
-        Log::error() << "Vulkan: vkCreateInstance returned " << vk_result_to_string(result);
+        Log::error() << "vkCreateInstance returned " << vk_result_to_string(result);
         return false;
     }
+
+    Log::info() << "Vulkan instance version 1.4 is created";
 
     return true;
 }
@@ -80,9 +86,11 @@ bool VkRenderer::create_surface(Window* window) {
     VkResult result = window->create_vk_surface(instance, &surface);
     
     if (result != VK_SUCCESS) {
-        Log::error() << "Vulkan: create surface returned " << vk_result_to_string(result);
+        Log::error() << "Create Vulkan surface returned " << vk_result_to_string(result);
         return false;
     }
+
+    Log::info() << "Vulkan window surface is created";
 
     return true;
 }

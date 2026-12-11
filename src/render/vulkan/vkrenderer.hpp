@@ -3,6 +3,7 @@
 
 #include <window/window.hpp>
 #include <vulkan/vulkan.h>
+#include <render/vulkan/device.hpp>
 
 namespace singularity {
 
@@ -17,9 +18,11 @@ public:
 private:
     VkInstance instance = VK_NULL_HANDLE;
     VkSurfaceKHR surface = VK_NULL_HANDLE;
+    Device device;
 
     bool create_instance(Window* window);
     bool create_surface(Window* window);
+    bool init_device();
 };
 
 }
