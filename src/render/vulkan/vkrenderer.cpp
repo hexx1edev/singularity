@@ -29,11 +29,13 @@ bool VkRenderer::init(Window* window) {
 }
 
 void VkRenderer::destroy() {
+    device.destroy();
+
     if (surface != VK_NULL_HANDLE) {
         vkDestroySurfaceKHR(instance, surface, nullptr);
         surface = VK_NULL_HANDLE;
     } else {
-        Log::error() << "Surface is null";
+        Log::error() << "Vulkan surface is null";
     }
 
     if (instance != VK_NULL_HANDLE) {

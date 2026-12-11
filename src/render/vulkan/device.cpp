@@ -6,7 +6,6 @@
 #include <util/logger.hpp>
 #include <vector>
 #include <cstring>
-#include <vulkan/vulkan_core.h>
 
 namespace singularity {
 
@@ -36,7 +35,12 @@ bool Device::init(VkInstance instance, VkSurfaceKHR surface, const std::vector<c
 }
 
 void Device::destroy() {
-    
+    if (device != VK_NULL_HANDLE) {
+        vkDestroyDevice(device, nullptr);
+        device = VK_NULL_HANDLE;
+    } else {
+        Log::error() << "Vulkan device is null";
+    }
 }
 
 QueueFamilyIndices Device::get_device_queues(VkPhysicalDevice device) {
