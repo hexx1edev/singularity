@@ -4,6 +4,7 @@
 #include <window/window.hpp>
 #include <vulkan/vulkan.h>
 #include <render/vulkan/device.hpp>
+#include <render/vulkan/swapchain.hpp>
 
 namespace singularity {
 
@@ -19,6 +20,7 @@ private:
     VkInstance instance = VK_NULL_HANDLE;
     VkSurfaceKHR surface = VK_NULL_HANDLE;
     Device device;
+    Swapchain swapchain;
 
     bool create_instance(Window* window);
     bool create_surface(Window* window);

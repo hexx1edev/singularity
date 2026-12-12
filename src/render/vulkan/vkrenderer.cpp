@@ -11,39 +11,57 @@ VkRenderer::~VkRenderer() {}
 
 bool VkRenderer::init(Window* window) {
     if (!create_instance(window)) {
-        Log::error() << "Vulkan instance creation failed";
+        Log::error() << "Failed to create Vulkan instance";
         return false;
     }
 
     if (!create_surface(window)) {
-        Log::error() << "Surface creation failed";
+        Log::error() << "Failed to create Vulkan surface";
         return false;
     }
 
-    if (!device.init(instance, surface, {"VK_KHR_swapchain"})) {
+    if (!device.init(instance, surface, {"VK_KHR_swapchain", "VK_KHR_dynamic_rendering"})) {
         Log::error() << "Failed to init Vulkan device";
         return false;
     }
+
+    if (!swapchain.init(instance, surface, &device)) {
+        Log::error() << "Failed to create Vulkan swapchain";
+        return false;
+    }
+
+    Log::info() << "Vulkan init done!";
     
     return true;
 }
 
 void VkRenderer::destroy() {
+    device.wait_idle();
+
+    swapchain.destroy();
     device.destroy();
 
     if (surface != VK_NULL_HANDLE) {
         vkDestroySurfaceKHR(instance, surface, nullptr);
         surface = VK_NULL_HANDLE;
+
+        Log::info() << "Vulkan surface destroyed";
     } else {
         Log::error() << "Vulkan surface is null";
+        return;
     }
 
     if (instance != VK_NULL_HANDLE) {
         vkDestroyInstance(instance, nullptr);
         instance = VK_NULL_HANDLE;
+
+        Log::info() << "Vulkan instance destroyed";
     } else {
         Log::error() << "Vulkan instance is null";
+        return;
     }
+
+    Log::info() << "Vulkan renderer destroyed";
 }
 
 bool VkRenderer::create_instance(Window* window) {
@@ -74,10 +92,7 @@ bool VkRenderer::create_instance(Window* window) {
 
     VkResult result = vkCreateInstance(&createInfo, nullptr, &instance);
 
-    if (result != VK_SUCCESS) {
-        Log::error() << "vkCreateInstance returned " << vk_result_to_string(result);
-        return false;
-    }
+    VK_HANDLE_ERROR(result, vkCreateInstance, false);
 
     Log::info() << "Vulkan instance version 1.4 is created";
 

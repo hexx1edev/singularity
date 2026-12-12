@@ -5,6 +5,12 @@
 
 namespace singularity {
 
+#define VK_HANDLE_ERROR(result, function, return_value) \
+    if ((result) != VK_SUCCESS) { \
+        Log::error() << #function << " returned " << vk_result_to_string(result); \
+        return return_value; \
+    }
+
 inline constexpr const char* vk_result_to_string(VkResult result) {
     switch (result) {
         case VK_SUCCESS: return "VK_SUCCESS";

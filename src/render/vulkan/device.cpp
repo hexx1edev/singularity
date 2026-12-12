@@ -34,13 +34,32 @@ bool Device::init(VkInstance instance, VkSurfaceKHR surface, const std::vector<c
     return true;    
 }
 
+void Device::wait_idle() {
+    vkDeviceWaitIdle(device);
+}
+
 void Device::destroy() {
     if (device != VK_NULL_HANDLE) {
         vkDestroyDevice(device, nullptr);
         device = VK_NULL_HANDLE;
     } else {
         Log::error() << "Vulkan device is null";
+        return;
     }
+
+    Log::info() << "Vulkan device destroyed";
+}
+
+VkPhysicalDevice Device::get_phys() {
+    return phys;
+}
+
+VkDevice Device::get_device() {
+    return device;
+}
+
+QueueFamilyIndices Device::get_families() {
+    return queueFamilies;
 }
 
 QueueFamilyIndices Device::get_device_queues(VkPhysicalDevice device) {
@@ -103,10 +122,9 @@ bool Device::get_physical() {
         nullptr
     );
     
-    if (result != VK_SUCCESS) {
-        Log::error() << "vkEnumeratePhysicalDevices returned " << vk_result_to_string(result);
-        return false;
-    } else if (deviceCount == 0) {
+    VK_HANDLE_ERROR(result, vkEnumeratePhysicalDevices, false);
+    
+    if (deviceCount == 0) {
         Log::error() << "No Vulkan devices found";
         return false;
     }
@@ -118,10 +136,7 @@ bool Device::get_physical() {
         devices.data()
     );
 
-    if (result != VK_SUCCESS) {
-        Log::error() << "vkEnumeratePhysicalDevices returned " << vk_result_to_string(result);
-        return false;
-    }
+    VK_HANDLE_ERROR(result, vkEnumeratePhysicalDevices, false);
 
     int maxScore = 0;
 
@@ -193,10 +208,7 @@ int Device::device_score(VkPhysicalDevice device) {
         nullptr
     );
 
-    if (result != VK_SUCCESS) {
-        Log::error() << "vkEnumerateDeviceExtensionProperties returned " << vk_result_to_string(result);
-        return 0;
-    }
+    VK_HANDLE_ERROR(result, vkEnumerateDeviceExtensionProperties, false);
 
     std::vector<VkExtensionProperties> availableExtensions(count);
 
@@ -207,10 +219,7 @@ int Device::device_score(VkPhysicalDevice device) {
         availableExtensions.data()
     );
 
-    if (result != VK_SUCCESS) {
-        Log::error() << "vkEnumerateDeviceExtensionProperties returned " << vk_result_to_string(result);
-        return 0;
-    }
+    VK_HANDLE_ERROR(result, vkEnumerateDeviceExtensionProperties, false);
 
     Log::info() << type << ":\n  " << properties.deviceName << "\n  Vulkan "
                 << VK_VERSION_MAJOR(properties.apiVersion) << "."
@@ -289,10 +298,7 @@ bool Device::create_logical() {
 
     VkResult result = vkCreateDevice(phys, &deviceInfo, nullptr, &device);
 
-    if (result != VK_SUCCESS) {
-        Log::error() << "vkCreateDevice returned " << vk_result_to_string(result);
-        return false;
-    }
+    VK_HANDLE_ERROR(result, vkCreateDevice, false);
 
     return true;
 }

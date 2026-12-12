@@ -23,6 +23,11 @@ public:
     bool init(VkInstance instance, VkSurfaceKHR surface, const std::vector<const char*>& extensions);
     void destroy();
 
+    void wait_idle();
+    VkPhysicalDevice get_phys();
+    VkDevice get_device();
+    QueueFamilyIndices get_families();
+
 private:
     bool get_physical();
     bool create_logical();
